@@ -1,21 +1,21 @@
-# 제이로그 — https://juhyeonlog-blog.pplx.app
+# 제이로그 — https://kkngkjh-bit.github.io
 User-agent: *
 Allow: /
-Disallow: /search.html
+Disallow: /search
 Disallow: /write/
 Disallow: /404.html
 
 User-agent: Yeti
 Allow: /
-Disallow: /search.html
+Disallow: /search
 Disallow: /write/
 
 User-agent: Googlebot
 Allow: /
 Allow: /assets/
-Disallow: /search.html
+Disallow: /search
 
 User-agent: bingbot
 Allow: /
 
-Sitemap: https://juhyeonlog-blog.pplx.app/sitemap.xml
+Sitemap: https://kkngkjh-bit.github.io/sitemap.xml
