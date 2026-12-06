@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>원고 작성 도우미 | 제이로그</title>
+    <meta name="description" content="원고를 쓰면 검색 제목, 메타 설명, 키워드, 슬러그가 자동으로 만들어지는 작성 도우미.">
+    <meta name="robots" content="noindex,follow">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+    <link rel="stylesheet" href="/assets/style.css?v=c184d7a4">
+    <style>
+      .write-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+      .write-grid textarea, .write-grid input, .write-grid select {
+        width: 100%; font-family: inherit; font-size: 14.5px; color: var(--fg);
+        border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #fff;
+      }
+      .write-grid textarea { min-height: 340px; line-height: 1.7; resize: vertical; }
+      .field { display: grid; gap: 6px; margin-bottom: 12px; }
+      .field > label { font-size: 12px; font-weight: 700; color: var(--muted); }
+      .panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+      .panel + .panel { margin-top: 14px; }
+      .snippet { border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 13.5px; }
+      .snippet .url { color: #3c4043; font-size: 12.5px; }
+      .snippet .ttl { color: #1a0dab; font-size: 18px; line-height: 1.4; margin: 4px 0 2px; }
+      .snippet .desc { color: #4d5156; font-size: 13px; line-height: 1.6; }
+      .naver .ttl { color: #03c75a; }
+      .kv { display: grid; grid-template-columns: 88px 1fr; gap: 6px 10px; font-size: 13px; }
+      .kv dt { color: var(--muted); font-weight: 700; }
+      .kv dd { margin: 0; word-break: break-all; }
+      .ok { color: var(--primary-dark); }
+      .warn { color: #b45309; }
+      .bad { color: #b91c1c; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+      .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+      h1 { font-size: 22px; margin: 0 0 6px; }
+      .lead { color: var(--muted); font-size: 13.5px; margin: 0 0 20px; }
+      @media (max-width: 900px) { .write-grid { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <div class="topline" aria-hidden="true"></div>
+    <header class="site-head">
+      <div class="wrap head-inner">
+        <a href="/" class="brand-link">
+          <span class="brand-mark" aria-hidden="true">제</span>
+          <span class="brand-text"><span class="brand-title">제이로그</span><span class="brand-sub">원고 작성 도우미</span></span>
+        </a>
+        <div class="head-actions"><a class="icon-btn" href="/">블로그로</a></div>
+      </div>
+    </header>
+
+    <main class="wrap" style="padding:26px 20px 60px">
+      <h1>원고 작성 도우미</h1>
+      <p class="lead">제목과 본문을 쓰면 검색 노출에 필요한 값(검색 제목·메타 설명·키워드·주소·목차)이 자동으로 만들어집니다. 완성된 마크다운을 <span class="mono">content/posts/</span> 폴더에 저장하면 다음 빌드에서 그대로 반영됩니다.</p>
+
+      <div class="write-grid">
+        <section>
+          <div class="panel">
+            <div class="field"><label for="title">제목</label><input id="title" placeholder="예: 인천 송림동 용달차 예약, 중고 냉장고 운반비 정리"></div>
+            <div class="field"><label for="category">카테고리</label>
+              <input id="category" list="cats" value="마케팅">
+              <datalist id="cats"><option value="마케팅"><option value="일상"><option value="기록"></datalist>
+            </div>
+            <div class="field"><label for="tags">태그 (쉼표로 구분, 비우면 본문에서 자동 추출)</label><input id="tags" placeholder="용달비용, 1톤용달"></div>
+            <div class="field"><label for="body">본문 (마크다운 가능 · ## 소제목을 넣으면 목차가 생성됩니다)</label><textarea id="body" placeholder="본문을 입력하세요."></textarea></div>
+          </div>
+        </section>
+
+        <aside>
+          <div class="panel">
+            <p class="card-label" style="margin-bottom:10px">구글 검색 미리보기</p>
+            <div class="snippet" id="snip-google">
+              <div class="url"></div><div class="ttl"></div><div class="desc"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <p class="card-label" style="margin-bottom:10px">네이버 검색 미리보기</p>
+            <div class="snippet naver" id="snip-naver">
+              <div class="ttl"></div><div class="desc"></div><div class="url"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <p class="card-label" style="margin-bottom:10px">자동 생성 값</p>
+            <dl class="kv">
+              <dt>주소</dt><dd class="mono" id="out-url">/post/…</dd>
+              <dt>검색 제목</dt><dd id="out-title"></dd>
+              <dt>메타 설명</dt><dd id="out-desc"></dd>
+              <dt>키워드</dt><dd id="out-keywords"></dd>
+              <dt>분량</dt><dd id="out-length"></dd>
+              <dt>목차</dt><dd id="out-toc"></dd>
+            </dl>
+            <div class="actions">
+              <button class="share-btn" id="copy" type="button">마크다운 복사</button>
+              <button class="share-btn" id="download" type="button">파일 다운로드</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var STOP = ['그리고','하지만','그래서','그런데','이런','저런','그런','때문에','합니다','입니다','있습니다','없습니다','하는','되는','있는','같은','이것','저것','그것','여러분','정말','많이','조금','대한','위해','통해','경우','때문','이제','아직','다시','또한','그냥','바로','너무','아주','하면','해서','하고','하며','하여','에서','으로','에게','까지','부터','처럼','보다'];
+
+      var CHO = ['g','kk','n','d','tt','r','m','b','pp','s','ss','','j','jj','ch','k','t','p','h'];
+      var JUNG = ['a','ae','ya','yae','eo','e','yeo','ye','o','wa','wae','oe','yo','u','wo','we','wi','yu','eu','ui','i'];
+      var JONG = ['','k','k','ks','n','nj','nh','t','l','lk','lm','lb','ls','lt','lp','lh','m','p','ps','t','t','ng','t','t','k','t','p','h'];
+      function romanize(t) {
+        var out = '';
+        for (var i = 0; i < t.length; i++) {
+          var c = t.charCodeAt(i);
+          if (c >= 0xac00 && c <= 0xd7a3) {
+            var n = c - 0xac00;
+            out += CHO[Math.floor(n / 588)] + JUNG[Math.floor((n % 588) / 28)] + JONG[n % 28];
+          } else out += t[i];
+        }
+        return out;
+      }
+      function slugify(t, max) {
+        var words = romanize(String(t).toLowerCase()).replace(/[^a-z0-9]+/g, '-').replace(/-+/g, '-').split('-').filter(Boolean);
+        var out = [], len = 0;
+        words.forEach(function (w) {
+          if (!out.length) { out.push(w.slice(0, max)); len = out[0].length; return; }
+          if (len + 1 + w.length > max) return;
+          out.push(w); len += 1 + w.length;
+        });
+        return out.join('-') || 'post';
+      }
+      function plain(md) {
+        return md.replace(/```[\s\S]*?```/g, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+          .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^> ?/gm, '')
+          .replace(/^#{1,6}\s*/gm, '').replace(/^[-*+]\s+/gm, '').replace(/^\d+\.\s+/gm, '')
+          .replace(/<[^>]+>/g, ' ').replace(/[*_`~]/g, '').replace(/\s+/g, ' ').trim();
+      }
+      function truncate(s, max) {
+        if (s.length <= max) return s;
+        var cut = s.slice(0, max);
+        var stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '), cut.lastIndexOf('다. '), cut.lastIndexOf('요. '));
+        if (stop > max * 0.55) return cut.slice(0, stop + 1).trim();
+        return cut.replace(/[\s,·]+$/, '') + '…';
+      }
+      var PARTICLES = ['으로서','으로써','이라는','에서는','에게서','이라고','으로는','에서도','까지','부터','처럼','보다','하고','하며','해서','지만','으로','라고','에는','에도','에서','에게','이나','거나','이란','라는','은','는','이','가','을','를','의','에','와','과','도','만','로'];
+      function strip(w) {
+        for (var i = 0; i < PARTICLES.length; i++) {
+          var p = PARTICLES[i];
+          if (w.length > p.length + 1 && w.slice(-p.length) === p) return w.slice(0, -p.length);
+        }
+        return w;
+      }
+      function keywords(title, tags, body, limit) {
+        if (tags.length) return tags.slice(0, limit);
+        var counts = {}, text = plain(body);
+        text.split(/[^0-9A-Za-z가-힣]+/).forEach(function (w) {
+          w = strip(w);
+          if (w.length < 2 || STOP.indexOf(w) >= 0) return;
+          counts[w] = (counts[w] || 0) + 1;
+        });
+        title.split(/[^0-9A-Za-z가-힣]+/).forEach(function (w) {
+          w = strip(w);
+          if (w.length >= 2) counts[w] = (counts[w] || 0) + 2;
+        });
+        return Object.keys(counts).sort(function (a, b) {
+          return counts[b] * Math.min(b.length, 6) - counts[a] * Math.min(a.length, 6);
+        }).slice(0, limit);
+      }
+
+      var SITE = '제이로그 | 마케팅 이야기와 일상을 기록하는 개인 블로그';
+      var HOST = 'juhyeonlog.pplx.app';
+
+      function render() {
+        var title = $('title').value.trim();
+        var category = $('category').value.trim() || '기록';
+        var tags = $('tags').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var body = $('body').value;
+        var text = plain(body);
+        var full = title ? title + ' | 제이로그' : SITE;
+        var metaTitle = full.length <= 44 ? full : (title || SITE);
+        var desc = text.length >= 80 ? truncate(text, 150) : truncate((text + ' 마케팅 이야기와 일상을 기록하는 개인 블로그.').trim(), 150);
+        var keys = keywords(title, tags, body, 8);
+        var path = '/post/{번호}-' + slugify(title || 'post', 44) + '/';
+        var heads = (body.match(/^##\s+.+$/gm) || []).map(function (h) { return h.replace(/^##\s+/, ''); });
+        var chars = text.length;
+
+        $('snip-google').querySelector('.url').textContent = HOST + path;
+        $('snip-google').querySelector('.ttl').textContent = metaTitle;
+        $('snip-google').querySelector('.desc').textContent = desc;
+        $('snip-naver').querySelector('.ttl').textContent = metaTitle;
+        $('snip-naver').querySelector('.desc').textContent = desc;
+        $('snip-naver').querySelector('.url').textContent = HOST + path;
+
+        $('out-url').textContent = path;
+        $('out-title').innerHTML = metaTitle + ' <span class="' + (metaTitle.length > 46 ? 'warn' : 'ok') + '">(' + metaTitle.length + '자)</span>';
+        $('out-desc').innerHTML = desc + ' <span class="' + (desc.length < 60 ? 'bad' : desc.length > 160 ? 'warn' : 'ok') + '">(' + desc.length + '자)</span>';
+        $('out-keywords').textContent = keys.join(', ') || '—';
+        $('out-length').innerHTML = chars + '자 · 약 ' + Math.max(1, Math.round(chars / 500)) + '분 <span class="' + (chars < 400 ? 'warn' : 'ok') + '">' + (chars < 400 ? '400자 이상 권장' : '충분') + '</span>';
+        $('out-toc').textContent = heads.length ? heads.join(' / ') : '소제목(##) 없음';
+      }
+
+      function toMarkdown() {
+        var title = $('title').value.trim() || '제목 없음';
+        var tags = $('tags').value.trim();
+        var lines = ['---', 'title: ' + title, 'date: ' + new Date().toISOString().slice(0, 10), 'category: ' + ($('category').value.trim() || '기록')];
+        if (tags) lines.push('tags: ' + tags.replace(/\s*,\s*/g, ','));
+        lines.push('---', '', $('body').value.trim(), '');
+        return lines.join('\n');
+      }
+
+      ['title', 'category', 'tags', 'body'].forEach(function (id) {
+        $(id).addEventListener('input', render);
+      });
+      $('copy').addEventListener('click', function () {
+        navigator.clipboard.writeText(toMarkdown()).then(function () {
+          var b = $('copy'); b.textContent = '복사됨'; setTimeout(function () { b.textContent = '마크다운 복사'; }, 1500);
+        });
+      });
+      $('download').addEventListener('click', function () {
+        var name = slugify($('title').value.trim() || 'post', 40);
+        var blob = new Blob([toMarkdown()], { type: 'text/markdown;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name + '.md';
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      render();
+    })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+# 제이로그 — https://juhyeonlog-blog.pplx.app
+User-agent: *
+Allow: /
+Disallow: /search.html
+Disallow: /write/
+Disallow: /404.html
+
+User-agent: Yeti
+Allow: /
+Disallow: /search.html
+Disallow: /write/
+
+User-agent: Googlebot
+Allow: /
+Allow: /assets/
+Disallow: /search.html
+
+User-agent: bingbot
+Allow: /
+
+Sitemap: https://juhyeonlog-blog.pplx.app/sitemap.xml
